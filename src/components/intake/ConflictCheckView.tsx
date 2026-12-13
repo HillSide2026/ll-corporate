@@ -5,6 +5,7 @@ import type { ConflictRequest } from "src/lib/intake/conflictRequestStore"
 import type { LeadService } from "src/lib/services/leadServices"
 import { cn } from "@/lib/utils"
 import { ConflictCheckForm } from "./ConflictCheckForm"
+import { OnboardingDetailsForm } from "./OnboardingDetailsForm"
 
 /** Inner column shared by the full-width sections (matches the lead welcome page). */
 const column = "mx-auto w-full max-w-5xl px-6"
@@ -84,6 +85,30 @@ function NextStepsPanel({ request }: { request: ConflictRequest | null }) {
   )
 }
 
+/** Whether the offer's selling points show: once the conflict check is sent, unless declined (ML1 2026-11-25). */
+export function showsSellingPoints(request: ConflictRequest | null): boolean {
+  return Boolean(request) && request?.status !== "declined"
+}
+
+function SellingPoints({ service }: { service: LeadService }) {
+  if (!service.sellingPoints.length) return null
+  return (
+    <section aria-labelledby="selling-points" className="mt-12 max-w-2xl border-t border-stone-200 pt-10">
+      <h2 id="selling-points" className="font-display text-2xl font-semibold tracking-tight text-stone-950">
+        Why Levine Law for {service.title}
+      </h2>
+      <ul className="mt-6 space-y-3">
+        {service.sellingPoints.map((point) => (
+          <li key={point} className="flex gap-3 text-[15px] leading-7 text-stone-700">
+            <Check className="text-brand-blue mt-1.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{point}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function StatusCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <section>
@@ -153,12 +178,18 @@ export function ConflictCheckView({
   email,
   defaultName,
   unavailable = false,
+  detailsGiven = false,
+  letterHref,
 }: {
   service: LeadService
   request: ConflictRequest | null
   email: string
   defaultName?: string
   unavailable?: boolean
+  /** Whether the lead has given the engagement letter details (after clearing). */
+  detailsGiven?: boolean
+  /** Download link for the released engagement letter, once Levine Law has released it. */
+  letterHref?: string
 }) {
   return (
     <div className="bg-white">
@@ -182,7 +213,44 @@ export function ConflictCheckView({
               This page is unavailable right now. Please try again later.
             </div>
           ) : request ? (
-            <RequestStatus request={request} email={email} />
+            <>
+              <RequestStatus request={request} email={email} />
+              {showsSellingPoints(request) ? <SellingPoints service={service} /> : null}
+              {request.status === "cleared" ? (
+                <div className="mt-12 max-w-2xl border-t border-stone-200 pt-10">
+                  {detailsGiven && letterHref ? (
+                    <StatusCard
+                      icon={<CircleCheck className="size-6 text-emerald-600" />}
+                      title="Engagement letter issued"
+                    >
+                      <p>Your engagement letter is ready. We will confirm how to sign it and pay.</p>
+                      <p className="mt-3">
+                        <a href={letterHref} className="text-brand-navy font-semibold underline">
+                          Download your engagement letter
+                        </a>
+                      </p>
+                    </StatusCard>
+                  ) : detailsGiven ? (
+                    <StatusCard icon={<CircleCheck className="size-6 text-emerald-600" />} title="Details received">
+                      <p>Thank you. We will use these details to prepare your engagement letter.</p>
+                    </StatusCard>
+                  ) : (
+                    <>
+                      <h2 className="font-display text-2xl font-semibold tracking-tight text-stone-950">
+                        Details for your engagement letter
+                      </h2>
+                      <p className="mt-2 text-[15px] leading-7 text-stone-600">
+                        Tell us who the letter is for and who will sign it. Please don&apos;t include details of your
+                        matter here.
+                      </p>
+                      <div className="mt-7">
+                        <OnboardingDetailsForm service={service} email={email} />
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </>
           ) : (
             <>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-stone-950">Who is involved?</h2>

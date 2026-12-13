@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import {
   decideConflictCheck,
   recordCompletionAction,
@@ -5,7 +7,8 @@ import {
   recordPaymentAction,
 } from "src/lib/intake/conflictActions"
 import type { ConflictRequest, ConflictStatus } from "src/lib/intake/conflictRequestStore"
-import { leadServices } from "src/lib/services/leadServices"
+import type { OnboardingDetails } from "src/lib/intake/onboardingStore"
+import { findLeadServiceByKey, leadServices } from "src/lib/services/leadServices"
 
 function statusBadge(status: ConflictStatus): string {
   switch (status) {
@@ -50,10 +53,10 @@ const smallInput = "rounded border border-stone-300 bg-white px-3 py-2 text-sm"
 /** After clearing: letter sent (service, fee, Clio matter), then paid, then complete (hours). */
 function ConversionRecord({ request }: { request: ConflictRequest }) {
   if (request.status !== "cleared") return null
-  const finalService = leadServices.find((s) => s.code === request.finalServiceCode)
+  const finalService = findLeadServiceByKey(request.finalServiceCode)
 
   if (!request.engagedAt) {
-    const picked = leadServices.find((s) => s.code === request.serviceCode)
+    const picked = findLeadServiceByKey(request.serviceCode)
     const pickedFee = picked?.testFeeCents ? String(picked.testFeeCents / 100) : undefined
     return (
       <form
@@ -65,7 +68,7 @@ function ConversionRecord({ request }: { request: ConflictRequest }) {
           Service in the letter
           <select name="finalServiceCode" defaultValue={request.serviceCode} className={`mt-1 block ${smallInput}`}>
             {leadServices.map((s) => (
-              <option key={s.code} value={s.code}>
+              <option key={s.offerKey} value={s.offerKey}>
                 {s.title}
               </option>
             ))}
@@ -132,7 +135,38 @@ function ConversionRecord({ request }: { request: ConflictRequest }) {
   )
 }
 
-export function ConflictRequestCard({ request }: { request: ConflictRequest }) {
+const LETTER_STATUS: Record<OnboardingDetails["sharepointStatus"], string> = {
+  pending: "details given, letter not filed yet",
+  uploaded: "Draft filed in SharePoint",
+  no_template: "not filed: no Current template for this offer",
+  not_configured: "not filed: SharePoint is not configured",
+  not_permitted: "not filed: the portal is not permitted to write to SharePoint",
+  error: "not filed: error",
+}
+
+/** Where the engagement letter stands in SharePoint (step 2 and step 3). */
+function LetterStatus({ onboarding }: { onboarding: OnboardingDetails | null | undefined }) {
+  if (!onboarding) return null
+  const status = onboarding.releasedAt
+    ? `released to the client (Clio ${onboarding.matterNumber})`
+    : LETTER_STATUS[onboarding.sharepointStatus]
+  return (
+    <p className="mt-3 text-sm text-stone-700">
+      Engagement letter: {status} ·{" "}
+      <Link href="/corporate/admin/onboarding" className="text-brand-navy underline">
+        Engagement letters
+      </Link>
+    </p>
+  )
+}
+
+export function ConflictRequestCard({
+  request,
+  onboarding,
+}: {
+  request: ConflictRequest
+  onboarding?: OnboardingDetails | null
+}) {
   const service = leadServices.find((s) => s.slug === request.serviceSlug)
   return (
     <li className="rounded border border-stone-200 bg-white p-5">
@@ -140,7 +174,8 @@ export function ConflictRequestCard({ request }: { request: ConflictRequest }) {
         <div>
           <p className="font-semibold text-stone-900">{request.applicantName}</p>
           <p className="mt-0.5 text-sm text-stone-500">
-            {request.userEmail} · Picked: {service?.title ?? request.serviceSlug} ({request.serviceCode})
+            {request.userEmail} · Picked: {service?.title ?? request.serviceSlug} (
+            {findLeadServiceByKey(request.serviceCode)?.code ?? request.serviceCode})
             {request.engagedAt ? "" : ", not yet confirmed"}
           </p>
           <p className="mt-0.5 text-xs text-stone-400">
@@ -192,6 +227,7 @@ export function ConflictRequestCard({ request }: { request: ConflictRequest }) {
         <p className="mt-4 text-xs text-stone-400">Decided {formatDate(request.decidedAt)}</p>
       ) : null}
 
+      <LetterStatus onboarding={onboarding} />
       <ConversionRecord request={request} />
     </li>
   )

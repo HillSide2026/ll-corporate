@@ -4,6 +4,7 @@ import Link from "next/link"
 import { AuthSplit } from "src/components/portal/AuthSplit"
 import { SignUpForm } from "src/components/SignUpForm"
 import { findLeadService } from "src/lib/services/leadServices"
+import { getSiteVariant } from "src/lib/site/currentSite"
 
 export const metadata: Metadata = {
   title: "Create Account — Levine Law",
@@ -20,11 +21,27 @@ function param(params: Record<string, string | string[] | undefined> | undefined
 export default async function SignUpPage({ searchParams }: PageProps) {
   const params = await searchParams
   const service = findLeadService(param(params, "service"))
+  // ADR-009: the incorporation site speaks only about incorporation (draft wording, for ML1)
+  const incorporation = (await getSiteVariant()) === "incorporation"
 
   return (
     <AuthSplit
-      title="Create your account"
-      points={["Flat-fee corporate work", "For founders and entrepreneurs across Ontario", "Handled by real lawyers"]}
+      eyebrow={incorporation ? "Incorporation" : undefined}
+      title={incorporation ? "Incorporate your company" : "Create your account"}
+      intro={
+        incorporation
+          ? "Start an Ontario or federal corporation with the right share structure and a complete minute book from day one."
+          : undefined
+      }
+      points={
+        incorporation
+          ? [
+              "Flat fee, set out in your engagement letter",
+              "Ontario (OBCA) or federal (CBCA)",
+              "Handled by real lawyers",
+            ]
+          : ["Flat-fee corporate work", "For founders and entrepreneurs across Ontario", "Handled by real lawyers"]
+      }
       cardTitle="Your details"
       footer={
         <p>

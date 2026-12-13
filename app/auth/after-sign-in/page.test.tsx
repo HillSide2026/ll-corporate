@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getPortalSession, type PortalSession } from "src/lib/auth/session"
+import { getSiteVariant } from "src/lib/site/currentSite"
 
 import AfterSignInPage from "./page"
 
@@ -17,6 +18,10 @@ vi.mock("src/lib/auth/session", () => ({
   isTeammatePortalSession: (session: PortalSession) => session.identity.role === "teammate",
   isWorkspacePortalSession: (session: PortalSession) =>
     session.identity.role === "client" || session.identity.role === "teammate",
+}))
+
+vi.mock("src/lib/site/currentSite", () => ({
+  getSiteVariant: vi.fn(),
 }))
 
 const clientSession: PortalSession = {
@@ -40,6 +45,7 @@ const prospectSession: PortalSession = {
 describe("AfterSignInPage", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(getSiteVariant).mockResolvedValue("portal")
   })
 
   it("redirects clients to the portal workspace", async () => {
@@ -71,6 +77,20 @@ describe("AfterSignInPage", () => {
     await expect(AfterSignInPage({ searchParams: Promise.resolve({ service: "letter-of-intent" }) })).rejects.toThrow(
       "redirect:/intake/start/letter-of-intent"
     )
+  })
+
+  it("on the incorporation site, sends a lead to incorporation (ADR-009)", async () => {
+    vi.mocked(getSiteVariant).mockResolvedValue("incorporation")
+    vi.mocked(getPortalSession).mockResolvedValue(prospectSession)
+
+    await expect(AfterSignInPage({})).rejects.toThrow("redirect:/intake/start/incorporation")
+  })
+
+  it("on the incorporation site, sends a client to the portal (ADR-009)", async () => {
+    vi.mocked(getSiteVariant).mockResolvedValue("incorporation")
+    vi.mocked(getPortalSession).mockResolvedValue(clientSession)
+
+    await expect(AfterSignInPage({})).rejects.toThrow("redirect:https://portal.levine-law.ca/corporate/app")
   })
 
   it("redirects unauthenticated users to sign-in", async () => {
