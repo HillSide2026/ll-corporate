@@ -66,9 +66,9 @@ describe("auth actions", () => {
     expect(redirect).toHaveBeenCalledWith("/sign-in?error=PreviewAccessDisabled")
   })
 
-  it("signs out to the public portal entry", async () => {
+  it("signs out to the signed-out page of the same site", async () => {
     await signOutFromPortal()
 
-    expect(authMocks.signOut).toHaveBeenCalledWith({ redirectTo: "/sign-in" })
+    expect(authMocks.signOut).toHaveBeenCalledWith({ redirectTo: "/signed-out" })
   })
 })

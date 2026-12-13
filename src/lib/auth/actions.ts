@@ -1,7 +1,6 @@
 "use server"
 
 import { AuthError } from "next-auth"
-import { env } from "env.mjs"
 import { redirect } from "next/navigation"
 
 import { signIn, signOut } from "./auth"
@@ -39,6 +38,10 @@ export async function previewPortalAccess() {
   redirect("/corporate/preview")
 }
 
+/**
+ * Signing out lands on the signed-out page of the site the visitor is on (portal or
+ * incorporation), not on a fixed address (ML1 2026-12-13).
+ */
 export async function signOutFromPortal() {
-  await signOut({ redirectTo: env.LL_CORPORATE_LOGOUT_REDIRECT_URL ?? "/sign-in" })
+  await signOut({ redirectTo: "/signed-out" })
 }
