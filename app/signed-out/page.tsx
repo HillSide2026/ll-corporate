@@ -28,12 +28,19 @@ export default async function SignedOutPage() {
       cardTitle="Signed out"
       footer={
         <p>
-          Questions?{" "}
+          Questions? Email{" "}
+          <a
+            href="mailto:office@levine-law.ca"
+            className="text-brand-blue font-semibold underline-offset-4 hover:underline"
+          >
+            office@levine-law.ca
+          </a>{" "}
+          or{" "}
           <a
             href="mailto:matthew@levinelegal.ca"
             className="text-brand-blue font-semibold underline-offset-4 hover:underline"
           >
-            Email Levine Law
+            matthew@levinelegal.ca
           </a>
         </p>
       }

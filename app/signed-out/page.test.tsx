@@ -12,6 +12,9 @@ describe("SignedOutPage", () => {
     render(await SignedOutPage())
     expect(screen.getByText("Thanks for visiting Levine Law.")).toBeTruthy()
     expect(screen.getByRole("link", { name: "Sign in again" }).getAttribute("href")).toBe("/sign-in")
+    expect(screen.getByRole("link", { name: "office@levine-law.ca" }).getAttribute("href")).toBe(
+      "mailto:office@levine-law.ca"
+    )
   })
 
   it("keeps incorporation visitors on the incorporation sign-in", async () => {
