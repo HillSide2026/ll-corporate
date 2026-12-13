@@ -1,7 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { normalizeRef, REF_COOKIE, REF_COOKIE_MAX_AGE } from "src/lib/intake/attribution"
-import { INCORPORATION_SITE_REF, incorporationRedirect, siteVariantForHost } from "src/lib/site/siteVariant"
+import {
+  INCORPORATION_SITE_REF,
+  incorporationRedirect,
+  portalRedirect,
+  siteVariantForHost,
+} from "src/lib/site/siteVariant"
 
 function rememberRef(request: NextRequest, response: NextResponse, fallback: string | null) {
   if (request.cookies.get(REF_COOKIE)) return
@@ -20,16 +25,15 @@ function rememberRef(request: NextRequest, response: NextResponse, fallback: str
  * Remembers ?ref=<code> so a lead's source survives sign-up. The first source seen wins.
  * On the incorporation site (ADR-009) it also keeps the visitor inside CORP-001 Incorporation,
  * sends client and admin pages to the portal, and records the site as the lead's source when
- * no ?ref= code is given.
+ * no ?ref= code is given. On the portal it sends new incorporation leads to the incorporation
+ * site (ML1 2026-12-13).
  */
 export function middleware(request: NextRequest) {
   const incorporation = siteVariantForHost(request.headers.get("host")) === "incorporation"
 
-  let response = NextResponse.next()
-  if (incorporation) {
-    const target = incorporationRedirect(request.nextUrl.pathname, request.nextUrl.searchParams)
-    if (target) response = NextResponse.redirect(new URL(target, request.url), 307)
-  }
+  const { pathname, searchParams } = request.nextUrl
+  const target = incorporation ? incorporationRedirect(pathname, searchParams) : portalRedirect(pathname, searchParams)
+  const response = target ? NextResponse.redirect(new URL(target, request.url), 307) : NextResponse.next()
 
   rememberRef(request, response, incorporation ? INCORPORATION_SITE_REF : null)
   return response

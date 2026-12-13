@@ -10,6 +10,8 @@ import { type ConflictRequest, getLatestConflictRequest } from "src/lib/intake/c
 import { recordIntakeEvent } from "src/lib/intake/eventStore"
 import { getOnboardingDetails } from "src/lib/intake/onboardingStore"
 import { leadServices } from "src/lib/services/leadServices"
+import { getSiteVariant } from "src/lib/site/currentSite"
+import { INCORPORATION_ORIGIN, INCORPORATION_SERVICE_SLUG } from "src/lib/site/siteVariant"
 
 export const metadata: Metadata = { title: "Conflict check" }
 
@@ -43,6 +45,17 @@ export default async function ConflictCheckPage({ params }: PageProps) {
   } catch (err) {
     console.error("ConflictCheckPage: conflict request store unavailable", err)
     unavailable = true
+  }
+
+  // Incorporation is off the portal (ML1 2026-12-13): a lead with no incorporation request here
+  // starts on the incorporation site; one who already has a request keeps it on the portal.
+  if (
+    !request &&
+    !unavailable &&
+    service.slug === INCORPORATION_SERVICE_SLUG &&
+    (await getSiteVariant()) === "portal"
+  ) {
+    redirect(`${INCORPORATION_ORIGIN}/intake/start/${INCORPORATION_SERVICE_SLUG}`)
   }
 
   // Funnel measurement: count the lead once per service, even if they never submit

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { incorporationRedirect, siteVariantForHost } from "./siteVariant"
+import { incorporationRedirect, listedOnSite, portalRedirect, siteVariantForHost } from "./siteVariant"
 
 const q = (s = "") => new URLSearchParams(s)
 
@@ -61,5 +61,34 @@ describe("incorporationRedirect", () => {
     expect(incorporationRedirect("/intake/engagement", q())).toBeNull()
     expect(incorporationRedirect("/terms", q())).toBeNull()
     expect(incorporationRedirect("/auth/after-sign-in", q())).toBeNull()
+  })
+})
+
+describe("portalRedirect (incorporation off the portal, ML1 2026-12-13)", () => {
+  it("sends new incorporation leads to the incorporation site, keeping the query", () => {
+    expect(portalRedirect("/go/incorporation", q("ref=abc"))).toBe(
+      "https://incorporation.levine-law.ca/go/incorporation?ref=abc"
+    )
+    expect(portalRedirect("/sign-up", q("service=incorporation"))).toBe(
+      "https://incorporation.levine-law.ca/sign-up?service=incorporation"
+    )
+  })
+
+  it("leaves the other services, sign-in and the workspace on the portal", () => {
+    expect(portalRedirect("/go/new-shareholder", q())).toBeNull()
+    expect(portalRedirect("/sign-up", q("service=new-shareholder"))).toBeNull()
+    expect(portalRedirect("/sign-in", q("service=incorporation"))).toBeNull()
+    expect(portalRedirect("/intake/start/incorporation", q())).toBeNull()
+    expect(portalRedirect("/corporate/app", q())).toBeNull()
+    expect(portalRedirect("/", q())).toBeNull()
+  })
+})
+
+describe("listedOnSite", () => {
+  it("lists incorporation only on the incorporation site", () => {
+    expect(listedOnSite("portal", "incorporation")).toBe(false)
+    expect(listedOnSite("portal", "new-shareholder")).toBe(true)
+    expect(listedOnSite("incorporation", "incorporation")).toBe(true)
+    expect(listedOnSite("incorporation", "new-shareholder")).toBe(false)
   })
 })

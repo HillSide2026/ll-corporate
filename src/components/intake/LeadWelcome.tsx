@@ -72,7 +72,14 @@ const column = "mx-auto w-full max-w-5xl px-6"
  * The lead welcome page: white and light-stone sections (ML1 2026-10-22: sections, not cards).
  * Once signed in, navy appears only in the narrow column on the left (ML1 2026-11-18).
  */
-export function LeadWelcome({ firstName }: { firstName?: string }) {
+export function LeadWelcome({
+  firstName,
+  services = leadServices,
+}: {
+  firstName?: string
+  /** The services this site lists; the portal leaves out incorporation (ML1 2026-12-13). */
+  services?: LeadService[]
+}) {
   return (
     <div className="bg-white">
       <section className="border-b border-stone-200 py-14 sm:py-20">
@@ -153,7 +160,7 @@ export function LeadWelcome({ firstName }: { firstName?: string }) {
             </p>
           </div>
           <div className="mt-8 space-y-5">
-            {leadServices.map((service) => (
+            {services.map((service) => (
               <ServiceRow key={service.slug} service={service} />
             ))}
           </div>

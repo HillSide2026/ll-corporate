@@ -17,6 +17,9 @@ export const INCORPORATION_SITE_REF = "incorporation-site"
 /** Where clients and admins are sent from the incorporation site. */
 export const PORTAL_ORIGIN = "https://portal.levine-law.ca"
 
+/** Where new incorporation leads are sent from the portal (ML1 2026-12-13). */
+export const INCORPORATION_ORIGIN = "https://incorporation.levine-law.ca"
+
 const DEFAULT_INCORPORATION_HOSTS = ["incorporation.levine-law.ca"]
 
 function incorporationHosts(): string[] {
@@ -82,4 +85,31 @@ export function incorporationRedirect(pathname: string, search: URLSearchParams)
   }
 
   return null
+}
+
+/**
+ * Where a request on the portal should go instead, or null to serve it as asked. Incorporation
+ * is off the portal now the incorporation site is finished (ML1 2026-12-13: "removing
+ * incorporation from the portal once the site is finished. pls proceed"): new incorporation
+ * leads are sent to the incorporation site. A lead who already has an incorporation request on
+ * the portal keeps it there; the conflict check page handles that case.
+ */
+export function portalRedirect(pathname: string, search: URLSearchParams): string | null {
+  const slug = INCORPORATION_SERVICE_SLUG
+  const query = search.toString()
+  const withQuery = (path: string) => (query ? `${path}?${query}` : path)
+
+  if (pathname === `/go/${slug}` || pathname === `/go/${slug}/`)
+    return `${INCORPORATION_ORIGIN}${withQuery(`/go/${slug}`)}`
+  if (pathname === "/sign-up" && search.get("service") === slug)
+    return `${INCORPORATION_ORIGIN}${withQuery("/sign-up")}`
+
+  return null
+}
+
+/** Services listed on a site: the portal no longer lists incorporation (ML1 2026-12-13). */
+export function listedOnSite(variant: SiteVariant, serviceSlug: string): boolean {
+  return variant === "incorporation"
+    ? serviceSlug === INCORPORATION_SERVICE_SLUG
+    : serviceSlug !== INCORPORATION_SERVICE_SLUG
 }
