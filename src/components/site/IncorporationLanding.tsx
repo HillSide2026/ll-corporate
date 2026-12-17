@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, Check, ChevronDown } from "lucide-react"
 
 import { brandButton, brandCard, Eyebrow, NavyPanel } from "src/components/brand/Brand"
+import { ContentFooter, SELF_FOOTED } from "src/components/brand/PortalFooter"
 import { lawyers } from "src/lib/portal/team"
 import {
   feeIncludes,
@@ -36,7 +37,7 @@ function StartLink({ className, children }: { className?: string; children: stri
 /** The public page of incorporation.levine-law.ca, seen before sign-up (ML1 2026-12-17). */
 export function IncorporationLanding() {
   return (
-    <main className="bg-white">
+    <main {...SELF_FOOTED} className="bg-white">
       <header className="border-b border-stone-200">
         <div className={cn(column, "flex items-center justify-between gap-4 py-4")}>
           <Link href="/" aria-label="Levine Law incorporation" className="block shrink-0">
@@ -67,8 +68,8 @@ export function IncorporationLanding() {
       </header>
 
       <NavyPanel bleed>
-        <div className="mx-auto grid w-full max-w-[61rem] gap-10 py-6 sm:py-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-          <div>
+        <div className="mx-auto w-full max-w-[61rem] py-6 sm:py-10">
+          <div className="max-w-2xl">
             <Eyebrow tone="dark" rule>
               Incorporation
             </Eyebrow>
@@ -86,20 +87,14 @@ export function IncorporationLanding() {
               </a>
             </div>
           </div>
-          <div className="rounded-2xl border border-white/20 bg-white/10 p-7">
-            <p className="text-sm font-medium text-white/80">Fixed fee</p>
-            <p className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-4xl font-semibold">{INCORPORATION_FEE.amount}</span>
-              <span className="text-white/80">{INCORPORATION_FEE.tax}</span>
-            </p>
-            <p className="mt-3 text-sm leading-6 text-white/80">{INCORPORATION_FEE.note}</p>
-          </div>
         </div>
       </NavyPanel>
 
       <section className="border-b border-stone-200 py-16 sm:py-20">
         <div className={column}>
-          <h2 className={cn(heading, "max-w-2xl")}>Filing is the easy part. The records are what you rely on later.</h2>
+          <h2 className={cn(heading, "mx-auto max-w-2xl text-center")}>
+            Filing is the easy part. The records are what you rely on later.
+          </h2>
           <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
             {reasons.map((reason) => (
               <div key={reason.title}>
@@ -113,8 +108,8 @@ export function IncorporationLanding() {
 
       <section id="how" className="scroll-mt-6 py-16 sm:py-20">
         <div className={column}>
-          <h2 className={heading}>How it works</h2>
-          <ol className="mt-10 grid gap-8 lg:grid-cols-5 lg:gap-6">
+          <h2 className={cn(heading, "text-center")}>How it works</h2>
+          <ol className="mt-10 grid gap-8 lg:grid-cols-4 lg:gap-8">
             {incorporationSteps.map((step, index) => (
               <li key={step.title} className="flex gap-4 lg:block">
                 <span className="border-brand-blue text-brand-blue flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold">
@@ -145,7 +140,7 @@ export function IncorporationLanding() {
             </div>
           </div>
           <div className={cn(brandCard, "p-7 sm:p-8")}>
-            <h3 className="text-base font-semibold text-stone-950">What the fee covers</h3>
+            <h3 className="text-base font-semibold text-stone-950">What the service covers</h3>
             <ul className="mt-5 space-y-3">
               {feeIncludes.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-[15px] leading-6 text-stone-700">
@@ -192,7 +187,7 @@ export function IncorporationLanding() {
 
       <section className="py-16 sm:py-20">
         <div className={column}>
-          <h2 className={cn(heading, "text-center")}>What clients say about working with Matthew</h2>
+          <h2 className={cn(heading, "text-center")}>What clients say about working with Levine Law</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {testimonials.map((item) => (
               <figure key={item.from} className={cn(brandCard, "flex flex-col p-7")}>
@@ -223,12 +218,14 @@ export function IncorporationLanding() {
           </div>
           <div className="mt-12 flex flex-col items-center gap-4 text-center">
             <StartLink className="bg-brand-blue hover:bg-brand-navy">Start your incorporation</StartLink>
-            <p className="max-w-xl text-xs leading-5 text-stone-500">
-              This page is general information, not legal advice.
-            </p>
           </div>
         </div>
       </section>
+
+      <ContentFooter className="max-w-5xl px-6" />
+      <p className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs leading-5 text-stone-500">
+        This page is general information, not legal advice.
+      </p>
     </main>
   )
 }

@@ -33,10 +33,6 @@ export const incorporationSteps = [
     body: "Create an account and give us names only. We check that we can act for you.",
   },
   {
-    title: "Sign and pay the first instalment",
-    body: "We send your engagement letter with the scope and the fixed fee.",
-  },
-  {
     title: "Answer our questions",
     body: "We confirm your identification and collect the name, owners, directors and share details.",
   },
