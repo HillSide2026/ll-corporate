@@ -19,7 +19,16 @@ function getActiveStep(pathname: string): number {
   return 1
 }
 
-export function IntakeFunnelBar({ className, currentStep }: { className?: string; currentStep?: number }) {
+export function IntakeFunnelBar({
+  className,
+  currentStep,
+  firstLabel,
+}: {
+  className?: string
+  currentStep?: number
+  /** The incorporation site has no service to choose, so its first step is named differently. */
+  firstLabel?: string
+}) {
   const pathname = usePathname()
   const activeStep = currentStep ?? getActiveStep(pathname)
 
@@ -48,7 +57,7 @@ export function IntakeFunnelBar({ className, currentStep }: { className?: string
                     isActive ? "text-stone-950" : isDone ? "text-stone-600" : "text-stone-400"
                   )}
                 >
-                  {step.label}
+                  {index === 0 && firstLabel ? firstLabel : step.label}
                 </span>
               </div>
               {!isLast && <div className={cn("mx-3 h-px flex-1", isDone ? "bg-brand-blue/40" : "bg-stone-200")} />}

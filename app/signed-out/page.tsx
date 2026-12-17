@@ -26,6 +26,8 @@ export default async function SignedOutPage() {
       title="Thanks for visiting Levine Law."
       intro="You're signed out. Your requests and details are saved; sign in again at any time to pick up where you left off."
       cardTitle="Signed out"
+      introOnPhones={incorporation}
+      homeHref={incorporation ? "/" : undefined}
       footer={
         <p>
           Questions? Email{" "}

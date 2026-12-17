@@ -44,7 +44,18 @@ export function normalizeHost(host: string | null | undefined): string {
  */
 export function siteVariantForHost(host: string | null | undefined): SiteVariant {
   if (process.env.SITE_VARIANT === "incorporation") return "incorporation"
+  // Preview links of incorporation branches open the incorporation site, never production
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF?.includes("incorporation"))
+    return "incorporation"
   return incorporationHosts().includes(normalizeHost(host)) ? "incorporation" : "portal"
+}
+
+/** The public page's own route. On the incorporation site it is served at / (ML1 2026-12-17). */
+export const INCORPORATION_PAGE = "/incorporation"
+
+/** The route to serve for an address on the incorporation site, or null to serve it as asked. */
+export function incorporationRewrite(pathname: string): string | null {
+  return pathname === "/" ? INCORPORATION_PAGE : null
 }
 
 /** Paths on the incorporation site that belong to the client portal (workspace and admin). */
@@ -66,8 +77,8 @@ export function incorporationRedirect(pathname: string, search: URLSearchParams)
   const query = search.toString()
   const withQuery = (path: string) => (query ? `${path}?${query}` : path)
 
-  // The site opens on the incorporation entry link, which sends a lead to sign-up or to the service
-  if (pathname === "/") return withQuery(`/go/${slug}`)
+  // The public page is served at / (incorporationRewrite), so it has one address
+  if (pathname === INCORPORATION_PAGE) return withQuery("/")
 
   // Clients and admins use the portal
   if (isPortalOnlyPath(pathname)) return `${PORTAL_ORIGIN}${withQuery(pathname)}`
@@ -99,6 +110,7 @@ export function portalRedirect(pathname: string, search: URLSearchParams): strin
   const query = search.toString()
   const withQuery = (path: string) => (query ? `${path}?${query}` : path)
 
+  if (pathname === INCORPORATION_PAGE) return `${INCORPORATION_ORIGIN}${withQuery("/")}`
   if (pathname === `/go/${slug}` || pathname === `/go/${slug}/`)
     return `${INCORPORATION_ORIGIN}${withQuery(`/go/${slug}`)}`
   if (pathname === "/sign-up" && search.get("service") === slug)

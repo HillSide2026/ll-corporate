@@ -4,6 +4,7 @@ import { normalizeRef, REF_COOKIE, REF_COOKIE_MAX_AGE } from "src/lib/intake/att
 import {
   INCORPORATION_SITE_REF,
   incorporationRedirect,
+  incorporationRewrite,
   portalRedirect,
   siteVariantForHost,
 } from "src/lib/site/siteVariant"
@@ -23,7 +24,7 @@ function rememberRef(request: NextRequest, response: NextResponse, fallback: str
 
 /**
  * Remembers ?ref=<code> so a lead's source survives sign-up. The first source seen wins.
- * On the incorporation site (ADR-009) it also keeps the visitor inside CORP-001 Incorporation,
+ * On the incorporation site (ADR-009) it serves the public page at / (ML1 2026-12-17). It also keeps the visitor inside CORP-001 Incorporation,
  * sends client and admin pages to the portal, and records the site as the lead's source when
  * no ?ref= code is given. On the portal it sends new incorporation leads to the incorporation
  * site (ML1 2026-12-13).
@@ -33,7 +34,12 @@ export function middleware(request: NextRequest) {
 
   const { pathname, searchParams } = request.nextUrl
   const target = incorporation ? incorporationRedirect(pathname, searchParams) : portalRedirect(pathname, searchParams)
-  const response = target ? NextResponse.redirect(new URL(target, request.url), 307) : NextResponse.next()
+  const page = incorporation ? incorporationRewrite(pathname) : null
+  const response = target
+    ? NextResponse.redirect(new URL(target, request.url), 307)
+    : page
+      ? NextResponse.rewrite(new URL(`${page}${request.nextUrl.search}`, request.url))
+      : NextResponse.next()
 
   rememberRef(request, response, incorporation ? INCORPORATION_SITE_REF : null)
   return response

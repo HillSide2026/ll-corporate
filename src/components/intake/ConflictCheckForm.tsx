@@ -115,7 +115,9 @@ export function ConflictCheckForm({ service, defaultName }: { service: LeadServi
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium text-stone-900">Is anyone on the other side?</legend>
-        <Hint>For example, a departing shareholder or the other party to a deal.</Hint>
+        <Hint>
+          {service.conflict.otherSideHint ?? "For example, a departing shareholder or the other party to a deal."}
+        </Hint>
         <input type="hidden" name="otherSide" value={otherSide ?? ""} />
         <div className="flex gap-2">
           <ChoiceButton selected={otherSide === "yes"} onClick={() => setOtherSide("yes")}>

@@ -58,5 +58,6 @@ Width is `max-w-5xl` for lead pages. Sections are spaced generously (`space-y-10
 ## Voice on screen
 
 - Plain and brief. Say what happens and when.
-- No prices or add-ons on lead pages. Fees are quoted after the conflict check.
+- No prices or add-ons on lead pages. Fees are quoted after the conflict check. Exception: the public page of
+  incorporation.levine-law.ca shows the incorporation fee, with what it covers and that HST is extra (ML1 2026-12-17).
 - Never invite matter details before the conflict check clears.

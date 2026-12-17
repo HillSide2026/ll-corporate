@@ -3,6 +3,7 @@
  * ML1 2026-10-22: CORP-001, CORP-002 (founders tier), CORP-003 and CORP-009.
  * CORP-006 Corporate Maintenance is not offered to leads.
  * No prices or add-ons are shown; each fee is quoted after the conflict check (ML1 2026-10-22).
+ * Exception: the incorporation site's public page shows the incorporation fee (ML1 2026-12-17).
  * Codes are SERVICES_REGISTRY.json codes in ll-secondbrain. Two offers can draw on the
  * same service line (both letter of intent offers draw on COMM-022, ML1 2026-11-18), so
  * the portal tells offers apart by offerKey, never by code.
@@ -37,7 +38,14 @@ export type LeadService = {
    */
   sellingPoints: string[]
   /** Conflict check form wording for this service (ML1 2026-10-22). */
-  conflict: { companyLabel: string; companyHint: string; partiesLabel: string; partiesHint: string }
+  conflict: {
+    companyLabel: string
+    companyHint: string
+    partiesLabel: string
+    partiesHint: string
+    /** Example under "Is anyone on the other side?"; a general one is used if absent. */
+    otherSideHint?: string
+  }
   /** Routing questions asked with the conflict check. Never matter details (ML1 2026-10-22). */
   screening?: ScreeningQuestion[]
 }
@@ -84,6 +92,7 @@ export const leadServices: LeadService[] = [
       companyHint: "Leave blank if you haven't chosen one yet.",
       partiesLabel: "Proposed shareholders and directors",
       partiesHint: "Full names, one per line.",
+      otherSideHint: "For example, a former business partner. For most new companies the answer is no.",
     },
   },
   // Founders' Agreement is the Founders' Agreement level of CORP-002 Shareholder Agreements,

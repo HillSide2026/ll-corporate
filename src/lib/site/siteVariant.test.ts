@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { incorporationRedirect, listedOnSite, portalRedirect, siteVariantForHost } from "./siteVariant"
+import {
+  incorporationRedirect,
+  incorporationRewrite,
+  listedOnSite,
+  portalRedirect,
+  siteVariantForHost,
+} from "./siteVariant"
 
 const q = (s = "") => new URLSearchParams(s)
 
@@ -23,6 +29,16 @@ describe("siteVariantForHost", () => {
     expect(siteVariantForHost("localhost:3000")).toBe("incorporation")
   })
 
+  it("opens the incorporation site on previews of incorporation branches only", () => {
+    vi.stubEnv("VERCEL_GIT_COMMIT_REF", "feat/incorporation-public-page")
+    vi.stubEnv("VERCEL_ENV", "production")
+    expect(siteVariantForHost("portal.levine-law.ca")).toBe("portal")
+    vi.stubEnv("VERCEL_ENV", "preview")
+    expect(siteVariantForHost("ll-corporate-abc.vercel.app")).toBe("incorporation")
+    vi.stubEnv("VERCEL_GIT_COMMIT_REF", "feat/other")
+    expect(siteVariantForHost("ll-corporate-abc.vercel.app")).toBe("portal")
+  })
+
   it("reads extra hosts from INCORPORATION_SITE_HOSTS", () => {
     vi.stubEnv("INCORPORATION_SITE_HOSTS", "incorporation.levine-law.ca, inc-preview.vercel.app")
     expect(siteVariantForHost("inc-preview.vercel.app")).toBe("incorporation")
@@ -30,9 +46,11 @@ describe("siteVariantForHost", () => {
 })
 
 describe("incorporationRedirect", () => {
-  it("opens on the incorporation entry link, keeping the query", () => {
-    expect(incorporationRedirect("/", q())).toBe("/go/incorporation")
-    expect(incorporationRedirect("/", q("ref=newsletter"))).toBe("/go/incorporation?ref=newsletter")
+  it("serves the public page at / and nowhere else (ML1 2026-12-17)", () => {
+    expect(incorporationRedirect("/", q())).toBeNull()
+    expect(incorporationRewrite("/")).toBe("/incorporation")
+    expect(incorporationRewrite("/sign-up")).toBeNull()
+    expect(incorporationRedirect("/incorporation", q("ref=x"))).toBe("/?ref=x")
   })
 
   it("sends client and admin pages to the portal", () => {
@@ -72,6 +90,10 @@ describe("portalRedirect (incorporation off the portal, ML1 2026-12-13)", () => 
     expect(portalRedirect("/sign-up", q("service=incorporation"))).toBe(
       "https://incorporation.levine-law.ca/sign-up?service=incorporation"
     )
+  })
+
+  it("sends the public incorporation page to the incorporation site", () => {
+    expect(portalRedirect("/incorporation", q())).toBe("https://incorporation.levine-law.ca/")
   })
 
   it("leaves the other services, sign-in and the workspace on the portal", () => {

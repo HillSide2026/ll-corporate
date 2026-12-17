@@ -11,6 +11,7 @@ import {
 import { cx } from "src/components/portal/PortalDesignSystem"
 import { ContentFooter, SELF_FOOTED } from "src/components/brand/PortalFooter"
 import { signOutFromPortal } from "src/lib/auth/actions"
+import { getSiteVariant } from "src/lib/site/currentSite"
 import { IntakeFunnelBar } from "./IntakeFunnelBar"
 import { IntakeHubLayout } from "./IntakeHubLayout"
 
@@ -40,6 +41,7 @@ export async function IntakeShell({
     return <IntakeHubLayout active={active}>{children}</IntakeHubLayout>
   }
 
+  const incorporation = (await getSiteVariant()) === "incorporation"
   const width = wide ? "max-w-5xl" : "max-w-3xl"
 
   return (
@@ -59,13 +61,17 @@ export async function IntakeShell({
           }
         >
           <NavyRailLink href="/intake/catalog" active={active === "browse"}>
-            Services
+            {incorporation ? "Incorporation" : "Services"}
           </NavyRailLink>
           <NavyRailLink href="/intake/requests" active={active === "requests"}>
             My requests
           </NavyRailLink>
-          <NavyRailDisabledItem>Corporate Strategies</NavyRailDisabledItem>
-          <NavyRailDisabledItem>Contract Playbooks</NavyRailDisabledItem>
+          {incorporation ? null : (
+            <>
+              <NavyRailDisabledItem>Corporate Strategies</NavyRailDisabledItem>
+              <NavyRailDisabledItem>Contract Playbooks</NavyRailDisabledItem>
+            </>
+          )}
         </NavyRail>
       </div>
 
@@ -74,7 +80,13 @@ export async function IntakeShell({
           <PortalLogo href="/intake" />
         </div>
 
-        {showProgress ? <IntakeFunnelBar className={width} currentStep={step} /> : null}
+        {showProgress ? (
+          <IntakeFunnelBar
+            className={width}
+            currentStep={step}
+            firstLabel={incorporation ? "Your account" : undefined}
+          />
+        ) : null}
 
         <div className="flex-1">
           {bleed ? children : <div className={cx("mx-auto w-full px-6 py-10 sm:py-14", width)}>{children}</div>}

@@ -43,6 +43,8 @@ export default async function SignUpPage({ searchParams }: PageProps) {
           : ["Flat-fee corporate work", "For founders and entrepreneurs across Ontario", "Handled by real lawyers"]
       }
       cardTitle="Your details"
+      introOnPhones={incorporation}
+      homeHref={incorporation ? "/" : undefined}
       footer={
         <p>
           Already have an account?{" "}

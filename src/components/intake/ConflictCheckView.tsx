@@ -3,6 +3,7 @@ import { Check, CircleCheck, Clock, Lock, ShieldCheck } from "lucide-react"
 import { Eyebrow } from "src/components/brand/Brand"
 import type { ConflictRequest } from "src/lib/intake/conflictRequestStore"
 import type { LeadService } from "src/lib/services/leadServices"
+import { INCORPORATION_SERVICE_SLUG } from "src/lib/site/siteVariant"
 import { cn } from "@/lib/utils"
 import { ConflictCheckForm } from "./ConflictCheckForm"
 import { OnboardingDetailsForm } from "./OnboardingDetailsForm"
@@ -119,7 +120,23 @@ function StatusCard({ icon, title, children }: { icon: React.ReactNode; title: s
   )
 }
 
-function RequestStatus({ request, email }: { request: ConflictRequest; email: string }) {
+function RequestStatus({ request, email, service }: { request: ConflictRequest; email: string; service: LeadService }) {
+  // One service on the incorporation site, so nothing to say about choosing another (ML1 2026-12-17)
+  if (request.status === "cleared" && service.slug === INCORPORATION_SERVICE_SLUG) {
+    return (
+      <StatusCard icon={<CircleCheck className="size-6 text-emerald-600" />} title="We can act for you">
+        <p>
+          The conflict check is complete. Next, we prepare your engagement letter, which sets out the service and its
+          fixed fee. We will contact you at <span className="font-medium text-stone-900">{email}</span>.
+        </p>
+        <p>
+          Work begins once you have signed the letter, paid the first instalment and we have confirmed your
+          identification.
+        </p>
+      </StatusCard>
+    )
+  }
+
   if (request.status === "cleared") {
     return (
       <StatusCard icon={<CircleCheck className="size-6 text-emerald-600" />} title="We can act for you">
@@ -195,7 +212,9 @@ export function ConflictCheckView({
     <div className="bg-white">
       <section className="border-b border-stone-200 py-12 sm:py-16">
         <div className={column}>
-          <Eyebrow rule>Step 2 · Conflict check</Eyebrow>
+          <Eyebrow rule>
+            {service.slug === INCORPORATION_SERVICE_SLUG ? "Conflict check" : "Step 2 · Conflict check"}
+          </Eyebrow>
           <h1 className="font-display mt-5 text-4xl font-semibold tracking-tight text-stone-950 sm:text-5xl">
             {service.title}
           </h1>
@@ -214,7 +233,7 @@ export function ConflictCheckView({
             </div>
           ) : request ? (
             <>
-              <RequestStatus request={request} email={email} />
+              <RequestStatus request={request} email={email} service={service} />
               {showsSellingPoints(request) ? <SellingPoints service={service} /> : null}
               {request.status === "cleared" ? (
                 <div className="mt-12 max-w-2xl border-t border-stone-200 pt-10">
