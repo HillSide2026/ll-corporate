@@ -55,7 +55,7 @@ export function FitCheck({ startHref, contactEmail }: { startHref: string; conta
             </p>
             <p className="mt-2 text-[15px] leading-7 text-stone-600">Create your account to begin.</p>
             <a href={startHref} className={cn(brandButton, "bg-brand-blue hover:bg-brand-navy mt-5 w-full sm:w-auto")}>
-              Start your incorporation
+              Get Started
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </>

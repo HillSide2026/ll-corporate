@@ -54,12 +54,12 @@ export const incorporationSteps = [
     body: "It takes a few minutes, with no cost or obligation. We confirm there is no conflict before we take you on.",
   },
   {
-    title: "Tell us about your company",
+    title: "Tell us about the business",
     body: "Name or number, owners, directors and the share split. Anything you are unsure of, your lawyer settles with you.",
   },
   {
     title: "We draft, review and file",
-    body: "We prepare your articles and organizational documents, a lawyer reviews them, and we file in Ontario or with Corporations Canada.",
+    body: "We prepare the articles and organizational documents, a lawyer reviews everything, and we file in Ontario or with Corporations Canada.",
   },
   {
     title: "Sign and receive your minute book",

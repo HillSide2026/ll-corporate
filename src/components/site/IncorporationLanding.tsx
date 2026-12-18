@@ -29,7 +29,7 @@ const SIGN_IN_HREF = `/sign-in?service=${INCORPORATION_SERVICE_SLUG}`
  * The entry link sends a visitor to sign-up, or a signed-in lead to their request. A plain anchor:
  * it is a redirect that reads the session, so it must not be prefetched.
  */
-function StartLink({ className, children = "Start your incorporation" }: { className?: string; children?: string }) {
+function StartLink({ className, children = "Get Started" }: { className?: string; children?: string }) {
   return (
     <a href={START_HREF} className={cn(brandButton, "bg-brand-blue hover:bg-brand-navy", className)}>
       {children}
@@ -80,7 +80,7 @@ export function IncorporationLanding() {
               href={START_HREF}
               className="bg-brand-blue hover:bg-brand-navy hidden rounded-md px-4 py-2 font-semibold text-white sm:block"
             >
-              Start your incorporation
+              Get Started
             </a>
           </nav>
         </div>
@@ -102,12 +102,6 @@ export function IncorporationLanding() {
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
               <StartLink className="text-brand-navy bg-white hover:bg-stone-100" />
-              <Link
-                href={SIGN_IN_HREF}
-                className="text-sm font-semibold text-white/90 underline-offset-4 hover:underline"
-              >
-                Already a client? Sign in
-              </Link>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
               {heroPoints.map((point) => (
@@ -214,7 +208,7 @@ export function IncorporationLanding() {
 
       <section className="py-16 sm:py-24">
         <div className={column}>
-          <SectionHeading title="Your lawyers" />
+          <SectionHeading title="Meet the Lawyers" />
           <ul className="mt-12 flex flex-col items-center justify-center gap-10 sm:flex-row sm:gap-20">
             {lawyers.map((lawyer) => (
               <li key={lawyer.name} className="flex flex-col items-center text-center">
@@ -281,12 +275,6 @@ export function IncorporationLanding() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <StartLink className="text-brand-navy bg-white hover:bg-stone-100" />
-            <Link
-              href={SIGN_IN_HREF}
-              className="text-sm font-semibold text-white/90 underline-offset-4 hover:underline"
-            >
-              Already a client? Sign in
-            </Link>
           </div>
         </div>
       </NavyPanel>
