@@ -7,7 +7,7 @@ import { findLeadService } from "src/lib/services/leadServices"
 import { getSiteVariant } from "src/lib/site/currentSite"
 
 export const metadata: Metadata = {
-  title: "Create Account — Levine Law",
+  title: "Create account | Levine Law",
 }
 
 type PageProps = { searchParams?: Promise<Record<string, string | string[] | undefined>> }
@@ -30,15 +30,15 @@ export default async function SignUpPage({ searchParams }: PageProps) {
       title={incorporation ? "Incorporate your company" : "Create your account"}
       intro={
         incorporation
-          ? "Start an Ontario or federal corporation with the right share structure and a complete minute book from day one."
+          ? "Ontario and federal incorporation, with a share structure from our standard classes and a complete minute book at incorporation."
           : undefined
       }
       points={
         incorporation
           ? [
-              "Flat fee, set out in your engagement letter",
+              "Fixed fee, set out in the engagement letter",
               "Ontario (OBCA) or federal (CBCA)",
-              "Handled by real lawyers",
+              "Lawyer-approved filing",
             ]
           : ["Flat-fee corporate work", "For founders and entrepreneurs across Ontario", "Handled by real lawyers"]
       }
@@ -47,12 +47,12 @@ export default async function SignUpPage({ searchParams }: PageProps) {
       homeHref={incorporation ? "/" : undefined}
       footer={
         <p>
-          Already have an account?{" "}
+          {incorporation ? null : <>Already have an account? </>}
           <Link
             href={service ? `/sign-in?service=${service.slug}` : "/sign-in"}
             className="text-brand-blue font-semibold underline-offset-4 hover:underline"
           >
-            Sign in
+            {incorporation ? "Account sign-in" : "Sign in"}
           </Link>
         </p>
       }

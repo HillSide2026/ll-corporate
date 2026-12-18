@@ -46,15 +46,14 @@ export function FitCheck({ startHref, contactEmail }: { startHref: string; conta
       <div role="status" className="mt-8 border-t border-stone-200 pt-7">
         {!result ? (
           <p className="text-sm text-stone-500">
-            Answer all five to see how to start. Your answers are not saved or sent.
+            The starting point shows once all five are answered. Answers stay on this page; nothing is saved or sent.
           </p>
         ) : result.path === "online" ? (
           <>
-            <p className="font-display text-xl font-semibold text-stone-950">You can start online.</p>
-            <p className="mt-2 text-[15px] leading-7 text-stone-600">
-              Create your account and tell us who is involved. Your lawyer confirms the details with you once you are a
-              client.
+            <p className="font-display text-xl font-semibold text-stone-950">
+              Your incorporation can be completed online.
             </p>
+            <p className="mt-2 text-[15px] leading-7 text-stone-600">Create your account to begin.</p>
             <a href={startHref} className={cn(brandButton, "bg-brand-blue hover:bg-brand-navy mt-5 w-full sm:w-auto")}>
               Start your incorporation
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -63,7 +62,9 @@ export function FitCheck({ startHref, contactEmail }: { startHref: string; conta
         ) : (
           <>
             <p className="font-display text-xl font-semibold text-stone-950">
-              {result.path === "talk" ? "Talk to us first." : "This one isn't for us."}
+              {result.path === "talk"
+                ? "Your structure needs a conversation with a lawyer first."
+                : "This is outside the incorporation service."}
             </p>
             <ul className="mt-3 space-y-2 text-[15px] leading-7 text-stone-600">
               {result.reasons.map((reason) => (
@@ -71,11 +72,14 @@ export function FitCheck({ startHref, contactEmail }: { startHref: string; conta
               ))}
             </ul>
             {result.path === "talk" ? (
+              <p className="mt-3 text-[15px] leading-7 text-stone-600">Email us and we will arrange a time.</p>
+            ) : null}
+            {result.path === "talk" ? (
               <a
                 href={`mailto:${contactEmail}?subject=Incorporation`}
                 className={cn(brandButton, "bg-brand-blue hover:bg-brand-navy mt-5 w-full sm:w-auto")}
               >
-                Email {contactEmail}
+                {contactEmail}
               </a>
             ) : null}
           </>

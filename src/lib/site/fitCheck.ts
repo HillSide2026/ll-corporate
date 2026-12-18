@@ -20,7 +20,7 @@ export const fitQuestions: FitQuestion[] = [
       {
         label: "Yes",
         path: "talk",
-        reason: "The business already has a corporation, so you may need a different service.",
+        reason: "An existing corporation calls for a different service.",
       },
     ],
   },
@@ -40,12 +40,12 @@ export const fitQuestions: FitQuestion[] = [
       {
         label: "Money services or payments",
         path: "talk",
-        reason: "Payments businesses usually need to register with a regulator as well as incorporate.",
+        reason: "A money services or payments business may also have to register with FINTRAC or the Bank of Canada.",
       },
       {
         label: "Professional practice",
         path: "not-offered",
-        reason: "We don't incorporate professional practices, such as medicine, dentistry, law or accounting.",
+        reason: "We do not incorporate professional practices, such as medicine, dentistry, law or accounting.",
       },
       { label: "Something else" },
     ],
@@ -71,20 +71,21 @@ export const fitQuestions: FitQuestion[] = [
       {
         label: "Yes",
         path: "talk",
-        reason: "Offering shares to investors, employees or advisors brings in securities rules.",
+        reason: "Issuing shares or options to investors, employees or advisors engages securities law.",
       },
       { label: "Not sure" },
     ],
   },
   {
     id: "holding",
-    label: "Has anyone suggested holding your shares through a holding company or family trust?",
+    label: "Has anyone suggested holding the shares through a holding company or family trust?",
     options: [
       { label: "No" },
       {
         label: "Yes",
         path: "talk",
-        reason: "A holding company or trust has to be settled before the corporation is filed.",
+        reason:
+          "Where a holding company or family trust is to own the shares, it is set up first, as a separate engagement.",
       },
       { label: "Not sure" },
     ],

@@ -5,7 +5,7 @@ import { IncorporationLanding } from "src/components/site/IncorporationLanding"
 export const metadata: Metadata = {
   title: { absolute: "Incorporate in Ontario or federally | Levine Law" },
   description:
-    "Ontario and federal incorporation by Levine Law for a fixed fee of $1,200 plus HST, with government filing fees, share structure and minute book included.",
+    "Ontario and federal incorporation online, handled by a law firm: articles filed, founders' shares issued and a complete minute book, for a fixed fee.",
   alternates: { canonical: "https://incorporation.levine-law.ca/" },
 }
 
