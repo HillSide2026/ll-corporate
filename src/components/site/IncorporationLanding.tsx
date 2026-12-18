@@ -246,7 +246,7 @@ export function IncorporationLanding() {
 
       <section id="faqs" className="scroll-mt-20 border-t border-stone-200 bg-stone-50 py-16 sm:py-24">
         <div className={column}>
-          <SectionHeading title="Questions founders ask" />
+          <SectionHeading title="Frequently Asked Questions" />
           <div className="mx-auto mt-10 max-w-3xl space-y-3">
             {incorporationFaqs.map((faq) => (
               <details key={faq.question} className="group rounded-xl border border-stone-200 bg-white">
